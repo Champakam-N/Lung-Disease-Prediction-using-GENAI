@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Diagnosis | LungClear - Smart Lung Disease Prediction</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0a0f1c, #050a14);
+            min-height: 100vh;
+            color: #E2E8F0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* animated background particles */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 40%, rgba(20, 184, 166, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 75% 85%, rgba(245, 158, 11, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px, 55px 55px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-spot {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.12), transparent);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-spot-2 {
+            bottom: -20%;
+            right: -10%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.08), transparent);
+        }
+
+        /* glass navbar */
+        .glass-nav {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 1200px;
+            background: rgba(10, 20, 35, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            color: #14b8a6;
+            filter: drop-shadow(0 0 6px #14b8a6aa);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #FFFFFF, #5eead4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            padding: 8px 18px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #cbd5e6;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn i {
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: #14b8a6;
+            color: #0a0f1c;
+            border-color: #14b8a6;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(20, 184, 166, 0.3);
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 130px 2rem 5rem;
+        }
+
+        .predict-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .form-card {
+            flex: 1.2;
+            min-width: 320px;
+            background: rgba(10, 20, 35, 0.6);
+            backdrop-filter: blur(18px);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .form-card:hover {
+            border-color: #14b8a6cc;
+            box-shadow: 0 20px 40px -12px rgba(20, 184, 166, 0.25);
+        }
+
+        .result-card {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(10, 20, 35, 0.6);
+            backdrop-filter: blur(18px);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            transition: all 0.3s;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid rgba(20, 184, 166, 0.25);
+            padding-bottom: 0.8rem;
+        }
+
+        .card-header i {
+            font-size: 1.8rem;
+            color: #14b8a6;
+        }
+
+        .card-header h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #FFFFFF, #5eead4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: #94a3b8;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group i.field-icon {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            color: #14b8a6;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        /* Fix for select dropdown - ensure all options are visible */
+        .input-group select {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            background: rgba(15, 25, 45, 0.9);
+            border: 1px solid rgba(20, 184, 166, 0.5);
+            border-radius: 1.2rem;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        /* Style the dropdown options to be visible on dark background */
+        .input-group select option {
+            background-color: #0f1922;
+            color: #e2e8f0;
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+
+        .input-group select option:hover,
+        .input-group select option:checked {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+        }
+
+        /* For Firefox */
+        .input-group select:-moz-focusring {
+            color: transparent;
+            text-shadow: 0 0 0 #e2e8f0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            background: rgba(15, 25, 45, 0.9);
+            border: 1px solid rgba(20, 184, 166, 0.5);
+            border-radius: 1.2rem;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            outline: none;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.1);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+        }
+
+        .input-group input::placeholder {
+            color: #5f6c84;
+        }
+
+        .file-upload-area {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-upload-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(20, 184, 166, 0.5);
+            border-radius: 1.5rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .file-upload-label:hover {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .file-upload-label i {
+            font-size: 2rem;
+            color: #14b8a6;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-label span {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        #file-name {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            color: #5eead4;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .predict-btn {
+            width: 100%;
+            background: linear-gradient(105deg, #0f2b3d, #0a1a2f);
+            border: 1.5px solid #14b8a6;
+            padding: 14px;
+            border-radius: 1.8rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            margin-top: 0.5rem;
+        }
+
+        .predict-btn:hover {
+            background: linear-gradient(105deg, #1a4a5a, #0f2b3d);
+            border-color: #5eead4;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px #14b8a680;
+        }
+
+        .error-message {
+            background: rgba(220, 38, 38, 0.15);
+            border-left: 3px solid #ef4444;
+            padding: 12px 16px;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+
+        /* Confidence Styles */
+        .confidence-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 1.2rem 0;
+        }
+        
+        .modern-ring {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 0.8rem;
+        }
+        
+        .ring-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transform: rotate(-90deg);
+        }
+        
+        .confidence-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 5;
+        }
+        
+        .confidence-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #14b8a6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            letter-spacing: -0.5px;
+        }
+        
+        .confidence-percent {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-left: 2px;
+        }
+        
+        .ring-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 170px;
+            height: 170px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.15), transparent 70%);
+            filter: blur(8px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .diagnostic-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(20, 184, 166, 0.08);
+            border-radius: 60px;
+            padding: 6px 16px;
+            width: fit-content;
+            margin: 8px auto 0;
+            border: 1px solid rgba(20, 184, 166, 0.4);
+        }
+        
+        .diagnostic-badge i {
+            font-size: 0.8rem;
+            color: #14b8a6;
+        }
+        
+        .prediction-result {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .disease-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #14b8a6, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .image-preview {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 1rem;
+            border: 1px solid rgba(20, 184, 166, 0.4);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .chart-container {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            border-radius: 1rem;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+        }
+
+        hr {
+            border-color: rgba(20, 184, 166, 0.25);
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 800px) {
+            .glass-nav {
+                width: 92%;
+                padding: 0.6rem 1.2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .main-container {
+                padding-top: 160px;
+            }
+            .modern-ring {
+                width: 130px;
+                height: 130px;
+            }
+            .confidence-number {
+                font-size: 1.9rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-card, .result-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes ringPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .modern-ring {
+            animation: ringPop 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="glow-spot" style="top: -15%; left: -5%;"></div>
+<div class="glow-spot glow-spot-2"></div>
+
+<nav class="glass-nav">
+    <div class="logo-area">
+        <i class="fas fa-lungs logo-icon"></i>
+        <span class="logo-text">LungClear<span style="font-weight:300"> AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-btn"><i class="fas fa-home"></i> Home</a>
+        <a href="/about" class="nav-btn"><i class="fas fa-info-circle"></i> About</a>
+        <a href="/logout" class="nav-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+<main class="main-container">
+    <div class="predict-grid">
+        <div class="form-card">
+            <div class="card-header">
+                <i class="fas fa-stethoscope"></i>
+                <h2>Clinical & Imaging Assessment</h2>
+            </div>
+
+            <form action="/predict" method="POST" enctype="multipart/form-data" id="predictForm">
+                <div class="file-upload-area">
+                    <label for="image-upload" class="file-upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Upload Chest X-Ray / CT Scan</span>
+                    </label>
+                    <input type="file" name="image" id="image-upload" accept="image/*" required>
+                    <div id="file-name" style="text-align:center;"></div>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-calendar-alt field-icon"></i>
+                    <input type="number" name="age" placeholder="Age (1–99)" value="{{ request.form.age or '' }}" step="1" min="1" max="120">
+                    <label>Age (years)</label>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-thermometer-half field-icon"></i>
+                    <select name="fever">
+                        <option value="" disabled selected>Select fever status</option>
+                        <option value="0" {% if request.form.fever == '0' %}selected{% endif %}>No Fever (0)</option>
+                        <option value="1" {% if request.form.fever == '1' %}selected{% endif %}>Fever Present (1)</option>
+                    </select>
+                    <label>Fever</label>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-lungs field-icon"></i>
+                    <select name="cough">
+                        <option value="" disabled selected>Cough severity</option>
+                        <option value="0" {% if request.form.cough == '0' %}selected{% endif %}>No Cough (0)</option>
+                        <option value="1" {% if request.form.cough == '1' %}selected{% endif %}>Mild (1)</option>
+                        <option value="2" {% if request.form.cough == '2' %}selected{% endif %}>Severe (2)</option>
+                    </select>
+                    <label>Cough Severity</label>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-heartbeat field-icon"></i>
+                    <input type="number" name="oxygen" placeholder="Oxygen saturation (50–100)" value="{{ request.form.oxygen or '' }}" step="1" min="50" max="100">
+                    <label>SpO₂ (%)</label>
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    <i class="fas fa-microscope"></i> Run AI Diagnosis
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="result-card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>Diagnostic Report</h2>
+            </div>
+
+            {% if result %}
+                <div class="prediction-result">
+                    <p style="color:#94a3b8; font-size:0.85rem; font-weight:500;">AI-based Assessment</p>
+                    <div class="disease-name">
+                        <i class="fas fa-lungs"></i> {{ result }}
+                    </div>
+                    
+                    <div class="confidence-wrapper">
+                        <div class="modern-ring" id="modernRingContainer">
+                            <canvas id="enhancedConfCanvas" class="ring-canvas" width="160" height="160" style="width:160px;height:160px;"></canvas>
+                            <div class="confidence-value">
+                                <span class="confidence-number" id="confNumberDisplay">0</span>
+                                <span class="confidence-percent">%</span>
+                            </div>
+                            <div class="ring-glow"></div>
+                        </div>
+                        <div class="diagnostic-badge">
+                            <i class="fas fa-chart-simple"></i>
+                            <span>Confidence Index</span>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+            {% endif %}
+
+            {% if image %}
+                <div class="image-preview">
+                    <h4><i class="fas fa-image"></i> Uploaded Scan</h4>
+                    <img src="{{ image }}" alt="Chest X-ray" width="220" style="max-width:100%;">
+                </div>
+            {% else %}
+                <div style="text-align:center; padding: 2rem; color:#5f6c84;">
+                    <i class="fas fa-x-ray" style="font-size:3rem; margin-bottom:1rem; opacity:0.5;"></i>
+                    <p>No scan uploaded yet.<br>Submit clinical data & image to see results.</p>
+                </div>
+            {% endif %}
+
+            {% if chart %}
+                <div class="chart-container">
+                    <h4><i class="fas fa-chart-pie"></i> Prediction Distribution</h4>
+                    <img src="data:image/png;base64,{{ chart }}" alt="Confidence Chart" style="max-width:100%;">
+                </div>
+            {% endif %}
+
+            {% if not result and not image %}
+                <div style="margin-top: 1rem; background: rgba(20,184,166,0.08); border-radius:1rem; padding:1rem; text-align:center;">
+                    <i class="fas fa-info-circle"></i> Fill the form and upload an X-ray to receive AI-powered diagnosis.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<script>
+    const fileInput = document.getElementById('image-upload');
+    const fileNameSpan = document.getElementById('file-name');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            if (fileInput.files.length > 0) {
+                fileNameSpan.innerHTML = `<i class="fas fa-check-circle"></i> ${fileInput.files[0].name}`;
+            } else {
+                fileNameSpan.innerHTML = '';
+            }
+        });
+    }
+
+    function drawEnhancedRing(percentage) {
+        const canvas = document.getElementById('enhancedConfCanvas');
+        if (!canvas) return;
+        
+        let finalPercent = Math.min(100, Math.max(0, percentage));
+        const ctx = canvas.getContext('2d');
+        const size = 160;
+        canvas.width = size;
+        canvas.height = size;
+        canvas.style.width = `${size}px`;
+        canvas.style.height = `${size}px`;
+        
+        const centerX = size / 2;
+        const centerY = size / 2;
+        const radius = 68;
+        const lineWidth = 12;
+        const startAngle = -0.5 * Math.PI;
+        const endAngle = startAngle + (2 * Math.PI * (finalPercent / 100));
+        
+        ctx.clearRect(0, 0, size, size);
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius - 2, 0, 2 * Math.PI);
+        ctx.strokeStyle = 'rgba(20, 184, 166, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        const gradient = ctx.createLinearGradient(20, 20, size-20, size-20);
+        gradient.addColorStop(0, '#14b8a6');
+        gradient.addColorStop(0.6, '#2dd4bf');
+        gradient.addColorStop(1, '#f59e0b');
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        
+        if (finalPercent > 0 && finalPercent < 100) {
+            const angle = endAngle;
+            const dotX = centerX + radius * Math.cos(angle);
+            const dotY = centerY + radius * Math.sin(angle);
+            ctx.beginPath();
+            ctx.arc(dotX, dotY, 4, 0, 2 * Math.PI);
+            ctx.fillStyle = '#f59e0b';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#14b8a6';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        } else if (finalPercent >= 99) {
+            const angle = endAngle;
+            const dotX = centerX + radius * Math.cos(angle);
+            const dotY = centerY + radius * Math.sin(angle);
+            ctx.beginPath();
+            ctx.arc(dotX, dotY, 5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#fbbf24';
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        const numberSpan = document.getElementById('confNumberDisplay');
+        if (numberSpan) {
+            numberSpan.innerText = Math.round(finalPercent);
+        }
+    }
+    
+    function animateRingToPercent(targetPercent) {
+        const numberSpan = document.getElementById('confNumberDisplay');
+        let step = 0;
+        const steps = 30;
+        const increment = targetPercent / steps;
+        const interval = setInterval(() => {
+            step++;
+            let val = Math.min(targetPercent, Math.floor(increment * step));
+            if (step >= steps || val >= targetPercent) {
+                val = targetPercent;
+                clearInterval(interval);
+            }
+            if (numberSpan) numberSpan.innerText = Math.round(val);
+            drawEnhancedRing(val);
+        }, 15);
+    }
+    
+    {% if confidence %}
+        window.addEventListener('DOMContentLoaded', function() {
+            const rawConf = {{ confidence }};
+            let confValue = parseFloat(rawConf);
+            if (isNaN(confValue)) confValue = 0;
+            confValue = Math.min(100, Math.max(0, confValue));
+            drawEnhancedRing(0);
+            setTimeout(() => {
+                animateRingToPercent(confValue);
+            }, 100);
+        });
+    {% else %}
+        window.addEventListener('DOMContentLoaded', function() {
+            const canvasElem = document.getElementById('enhancedConfCanvas');
+            if (canvasElem) {
+                drawEnhancedRing(0);
+            }
+        });
+    {% endif %}
+
+    const nav = document.querySelector('.glass-nav');
+    if (nav) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                nav.style.background = "rgba(10, 20, 35, 0.85)";
+                nav.style.backdropFilter = "blur(20px)";
+            } else {
+                nav.style.background = "rgba(10, 20, 35, 0.7)";
+                nav.style.backdropFilter = "blur(16px)";
+            }
+        });
+    }
+    
+    const ringContainer = document.getElementById('modernRingContainer');
+    if (ringContainer) {
+        ringContainer.addEventListener('mouseenter', () => {
+            ringContainer.style.transform = 'scale(1.02)';
+            ringContainer.style.transition = 'transform 0.2s ease';
+        });
+        ringContainer.addEventListener('mouseleave', () => {
+            ringContainer.style.transform = 'scale(1)';
+        });
+    }
+    
+    console.log("%c LungClear AI | Dropdown visibility fixed | Teal & Amber Theme", "color: #14b8a6; font-size: 14px; font-weight: bold;");
+</script>
+</body>
+</html>

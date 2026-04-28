@@ -1,0 +1,15 @@
+flask
+numpy
+pandas
+opencv-python
+matplotlib
+seaborn
+scikit-learn
+tensorflow
+keras
+transformers
+torch
+torchvision
+sqlite3-api
+h5py
+pillow

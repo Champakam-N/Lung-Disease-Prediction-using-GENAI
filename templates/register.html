@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Register | LungClear AI</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0B1120, #0a0f1c);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            color: #E2E8F0;
+        }
+
+        /* animated background particles (matches homepage) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 40%, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                radial-gradient(circle at 75% 85%, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px, 55px 55px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* floating glow spots */
+        .glow-spot {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(56,189,248,0.12), transparent);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-spot-2 {
+            bottom: -20%;
+            right: -10%;
+            background: radial-gradient(circle, rgba(34,197,94,0.08), transparent);
+        }
+
+        /* modern glass navbar (consistent) */
+        .glass-nav {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 1200px;
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8aa);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #FFFFFF, #94a3f8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            padding: 8px 18px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #cbd5e6;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn i {
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: #38bdf8;
+            color: #0a0f1c;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(56, 189, 248, 0.3);
+        }
+
+        /* main register card - advanced glassmorphism */
+        .register-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 1.5rem;
+        }
+
+        .register-card {
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(18px);
+            border-radius: 2rem;
+            padding: 2.5rem 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .register-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8aa;
+            box-shadow: 0 30px 50px -15px rgba(56, 189, 248, 0.25);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #94a3f8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #38bdf8;
+            font-size: 1.1rem;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 1.2rem;
+            font-size: 1rem;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.08);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .input-group input::placeholder {
+            color: #7f8ea3;
+            font-weight: 400;
+        }
+
+        /* password strength indicator (advanced touch) */
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .strength-text {
+            color: #94a3b8;
+            font-size: 0.7rem;
+        }
+
+        /* terms checkbox */
+        .terms-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .terms-group input {
+            width: 18px;
+            height: 18px;
+            accent-color: #38bdf8;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .terms-group label {
+            font-size: 0.8rem;
+            color: #cbd5e6;
+            cursor: pointer;
+        }
+
+        .terms-group a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .terms-group a:hover {
+            text-decoration: underline;
+        }
+
+        /* advanced register button */
+        .register-btn {
+            width: 100%;
+            background: linear-gradient(105deg, #0f2b3d, #0a1a2f);
+            border: 1.5px solid #10b981;
+            padding: 14px;
+            border-radius: 1.8rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .register-btn i {
+            transition: transform 0.2s;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(105deg, #1e4b6e, #0f2b40);
+            border-color: #34d399;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px #10b98160;
+        }
+
+        .register-btn:hover i {
+            transform: translateX(4px);
+        }
+
+        /* error message styling */
+        .error-message {
+            background: rgba(220, 38, 38, 0.15);
+            border-left: 3px solid #ef4444;
+            padding: 12px 16px;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+            backdrop-filter: blur(4px);
+        }
+
+        .error-message i {
+            font-size: 1rem;
+            color: #ef4444;
+        }
+
+        /* login link */
+        .login-link {
+            text-align: center;
+            margin-top: 1.8rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(56, 189, 248, 0.15);
+            font-size: 0.9rem;
+            color: #cbd5e6;
+        }
+
+        .login-link a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .login-link a:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+            gap: 8px;
+        }
+
+        /* demo hint */
+        .demo-hint {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.7rem;
+            color: #5f6c84;
+        }
+
+        /* responsive adjustments */
+        @media (max-width: 640px) {
+            .glass-nav {
+                width: 92%;
+                padding: 0.6rem 1.2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .register-card {
+                padding: 2rem 1.5rem;
+            }
+            body {
+                padding-top: 80px;
+                align-items: flex-start;
+            }
+            .register-wrapper {
+                margin-top: 2rem;
+                margin-bottom: 3rem;
+            }
+        }
+
+        /* animation */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .register-card {
+            animation: fadeSlideUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glow-spot" style="top: -15%; left: -5%;"></div>
+<div class="glow-spot glow-spot-2"></div>
+
+<!-- consistent glass navbar -->
+<nav class="glass-nav">
+    <div class="logo-area">
+        <i class="fas fa-lungs logo-icon"></i>
+        <span class="logo-text">LungClear<span style="font-weight:300"> AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-btn"><i class="fas fa-home"></i> Home</a>
+        <a href="/login" class="nav-btn"><i class="fas fa-key"></i> Login</a>
+        <a href="/predict" class="nav-btn"><i class="fas fa-microscope"></i> Predict</a>
+        <a href="/about" class="nav-btn"><i class="fas fa-info-circle"></i> About</a>
+    </div>
+</nav>
+
+<div class="register-wrapper">
+    <div class="register-card">
+        <div class="card-header">
+            <h2><i class="fas fa-user-plus" style="font-size: 1.8rem; background: none; -webkit-background-clip: unset; color: #10b981;"></i> Create Account</h2>
+            <p>Join LungClear AI for advanced lung health screening</p>
+        </div>
+
+        <!-- ERROR MESSAGE (Flask/Jinja2 ready) -->
+        {% if error %}
+        <div class="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" id="registerForm">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" placeholder="Email Address" required autocomplete="email">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" id="password" placeholder="Password" required autocomplete="new-password">
+            </div>
+            
+            <!-- Password strength indicator (client-side, enhances UX) -->
+            <div class="password-strength" id="strengthMeter">
+                <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                <span class="strength-text" id="strengthText">Enter a strong password</span>
+            </div>
+
+            <div class="terms-group">
+                <input type="checkbox" id="termsCheckbox" required>
+                <label for="termsCheckbox">
+                    I agree to the <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>
+                </label>
+            </div>
+
+            <button type="submit" class="register-btn">
+                <span>Register Now</span> <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="login-link">
+            <span>Already have an account?</span>
+            <a href="/login"><i class="fas fa-sign-in-alt"></i> Sign in</a>
+        </div>
+
+        <div class="demo-hint">
+            <i class="fas fa-shield-heart"></i> Free & secure · No credit card required
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // navbar scroll effect
+        const nav = document.querySelector('.glass-nav');
+        if (nav) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    nav.style.background = "rgba(10, 20, 35, 0.85)";
+                    nav.style.backdropFilter = "blur(20px)";
+                    nav.style.boxShadow = "0 12px 32px rgba(0,0,0,0.3)";
+                } else {
+                    nav.style.background = "rgba(15, 25, 45, 0.65)";
+                    nav.style.backdropFilter = "blur(16px)";
+                    nav.style.boxShadow = "0 8px 32px rgba(0, 0, 0, 0.2)";
+                }
+            });
+        }
+
+        // Password strength indicator (enhanced UX)
+        const passwordInput = document.getElementById('password');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const val = this.value;
+                let strength = 0;
+                if (val.length >= 6) strength += 1;
+                if (val.length >= 10) strength += 1;
+                if (/[A-Z]/.test(val)) strength += 1;
+                if (/[0-9]/.test(val)) strength += 1;
+                if (/[^A-Za-z0-9]/.test(val)) strength += 1;
+                
+                let percent = 0;
+                let message = "";
+                if (val.length === 0) {
+                    percent = 0;
+                    message = "Enter a strong password";
+                } else if (strength <= 1) {
+                    percent = 25;
+                    message = "⚠️ Weak password";
+                } else if (strength === 2) {
+                    percent = 50;
+                    message = "🔸 Fair password";
+                } else if (strength === 3) {
+                    percent = 70;
+                    message = "👍 Good password";
+                } else {
+                    percent = 100;
+                    message = "✅ Strong password!";
+                }
+                strengthFill.style.width = percent + '%';
+                strengthText.textContent = message;
+            });
+        }
+
+        console.log("%c LungClear AI | Secure Registration Interface", "color: #10b981; font-size: 14px;");
+    })();
+</script>
+</body>
+</html>
